@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.sql import Select
+from sqlalchemy import func, select
 
 from app.db.models import Car
 from app.repositories.car_repository.base import CarRepository
@@ -62,7 +63,7 @@ class SqlAlchemyCarRepository(
 
     def get_by_vin(self, vin: str) -> Car | None:
         statement = select(Car).where(
-            Car.vin == vin,
+            func.upper(Car.vin) == vin.upper(),
         )
 
         return self.db.scalar(statement)
