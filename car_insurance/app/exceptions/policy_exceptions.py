@@ -3,10 +3,13 @@ from starlette import status
 from app.utils.custom_exception import AppException
 
 
-class PolicyValidationError(AppException):
-    def __init__(self, message: str):
+class PolicyOverlapError(AppException):
+    def __init__(self):
         super().__init__(
-            message=message,
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            error_code="policy_validation_error",
+            message=(
+                "An insurance policy already exists for this car "
+                "in the selected date range"
+            ),
+            status_code=status.HTTP_409_CONFLICT,
+            error_code="policy_overlap",
         )

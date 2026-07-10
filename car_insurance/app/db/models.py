@@ -139,58 +139,60 @@ class Car(Base):
 
     owner: Mapped["Owner"] = relationship(back_populates="cars")
 
-    policies: Mapped[list[InsurancePolicy]] = relationship(
+    policies: Mapped[list["InsurancePolicy"]] = relationship(
         back_populates="car",
         cascade="all, delete-orphan",
     )
 
-    class InsurancePolicy(Base):
-        __tablename__  = "insurance_policies"
+class InsurancePolicy(Base):
+    __tablename__ = "insurance_policies"
 
-        id: Mapped[uuid.UUID] = mapped_column(
-            Uuid,
-            primary_key=True,
-            default=uuid.uuid4,
-        )
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        primary_key=True,
+        default=uuid.uuid4,
+    )
 
-        car_id: Mapped[uuid.UUID] = mapped_column(
-            Uuid,
-            ForeignKey("cars.id"),
-            nullable=False,
-        )
+    car_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("cars.id"),
+        nullable=False,
+    )
 
-        provider: Mapped[str | None] = mapped_column(
-            String(100),
-            nullable=True,
-        )
+    provider: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
 
-        start_date: Mapped[date] = mapped_column(
-            Date,
-            nullable=False,
-        )
+    start_date: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+    )
 
-        end_date: Mapped[date] = mapped_column(
-            Date,
-            nullable=False,
-        )
+    end_date: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+    )
 
-        paid_amount: Mapped[Decimal] = mapped_column(
-            Numeric(12, 2),
-            nullable=False,
-        )
+    paid_amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False,
+    )
 
-        status: Mapped[Status] = mapped_column(
-            SqlEnum(
-                Status,
-                values_callable=lambda enum: [item.value for item in enum],
-                native_enum=False,
-                create_constraint=True,
-                length=50,
-            ),
-            nullable=False,
-            default=Status.ACTIVE,
-        )
+    status: Mapped[Status] = mapped_column(
+        SqlEnum(
+            Status,
+            values_callable=lambda enum: [
+                item.value for item in enum
+            ],
+            native_enum=False,
+            create_constraint=True,
+            length=50,
+        ),
+        nullable=False,
+        default=Status.ACTIVE,
+    )
 
-        car: Mapped["Car"] = relationship(
-            back_populates="policies",
-        )
+    car: Mapped["Car"] = relationship(
+        back_populates="policies",
+    )

@@ -12,12 +12,10 @@ from pydantic import (
     model_validator,
 )
 
-from app.exceptions.policy_exceptions import PolicyValidationError
-from app.utils.date_validator import DateValidator
 from app.utils.enums.status import Status
 
 
-_PROVIDER_PATTERN = re.compile(
+PROVIDER_PATTERN = re.compile(
     r"^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$"
 )
 
@@ -31,8 +29,13 @@ class PolicyCreate(BaseModel):
         max_length=100,
     )
 
-    start_date: date = Field(alias="startDate")
-    end_date: date = Field(alias="endDate")
+    start_date: date = Field(
+        alias="startDate",
+    )
+
+    end_date: date = Field(
+        alias="endDate",
+    )
 
     paid_amount: Decimal = Field(
         gt=0,
@@ -47,48 +50,37 @@ class PolicyCreate(BaseModel):
     @classmethod
     def validate_provider(
         cls,
-        provider: str | None,
+        value: str | None,
     ) -> str | None:
-        if provider is None:
+        if value is None:
             return None
 
-        provider = provider.strip()
+        value = value.strip()
 
-        if not _PROVIDER_PATTERN.fullmatch(provider):
-            raise PolicyValidationError(
+        if not PROVIDER_PATTERN.fullmatch(value):
+            raise ValueError(
                 "Provider must contain only letters and numbers "
                 "separated by single spaces"
             )
 
-        return provider
+        return value
+
+    @field_validator("start_date", "end_date")
+    @classmethod
+    def validate_year(cls, value: date) -> date:
+        if value.year < 1900 or value.year > 2100:
+            raise ValueError(
+                "Date year must be between 1900 and 2100"
+            )
+
+        return value
 
     @model_validator(mode="after")
-    def validate_dates(self) -> "PolicyCreate":
-        DateValidator.ensure_date_year_between(
-            self.start_date,
-            DateValidator.MIN_YEAR,
-            DateValidator.MAX_POLICY_YEAR,
-            PolicyValidationError(
-                "startDate year must be between 1900 and 2100"
-            ),
-        )
-
-        DateValidator.ensure_date_year_between(
-            self.end_date,
-            DateValidator.MIN_YEAR,
-            DateValidator.MAX_POLICY_YEAR,
-            PolicyValidationError(
-                "endDate year must be between 1900 and 2100"
-            ),
-        )
-
-        DateValidator.ensure_end_date_not_before_start_date(
-            self.start_date,
-            self.end_date,
-            PolicyValidationError(
+    def validate_date_order(self) -> "PolicyCreate":
+        if self.end_date < self.start_date:
+            raise ValueError(
                 "endDate must be greater than or equal to startDate"
-            ),
-        )
+            )
 
         return self
 
@@ -102,17 +94,17 @@ class PolicyResponse(BaseModel):
     id: UUID
 
     car_id: UUID = Field(
-        serialization_alias="carId",
+        alias="carId",
     )
 
     provider: str | None
 
     start_date: date = Field(
-        serialization_alias="startDate",
+        alias="startDate",
     )
 
     end_date: date = Field(
-        serialization_alias="endDate",
+        alias="endDate",
     )
 
     paid_amount: Decimal
