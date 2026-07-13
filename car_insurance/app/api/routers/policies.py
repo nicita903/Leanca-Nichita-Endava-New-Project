@@ -96,7 +96,7 @@ def get_policies(
     ),
     provider: str | None = Query(
         default=None,
-        max_length=100,
+        max_length=150,
     ),
     policy_status: Status | None = Query(
         default=None,

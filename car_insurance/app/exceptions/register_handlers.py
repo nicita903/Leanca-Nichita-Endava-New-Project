@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -5,11 +7,20 @@ from fastapi.responses import JSONResponse
 from app.exceptions.db_exceptions import register_db_exceptions
 from app.utils.custom_exception import AppException
 
+logger = logging.getLogger(__name__)
 
 async def custom_exception_handler(
-        request: Request,
-        exc: AppException,
+    request: Request,
+    exc: AppException,
 ) -> JSONResponse:
+    logger.warning(
+        "Application error: method=%s path=%s code=%s detail=%s",
+        request.method,
+        request.url.path,
+        exc.error_code,
+        exc.message,
+    )
+
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -20,22 +31,39 @@ async def custom_exception_handler(
 
 
 async def request_validation_exception_handler(
-        request: Request,
-        exc: RequestValidationError,
+    request: Request,
+    exc: RequestValidationError,
 ) -> JSONResponse:
+    detail = _format_validation_errors(exc)
+
+    logger.warning(
+        "Request validation failed: method=%s path=%s detail=%s",
+        request.method,
+        request.url.path,
+        detail,
+    )
+
     return JSONResponse(
         status_code=422,
         content={
             "error_code": "request_validation_error",
-            "detail": _format_validation_errors(exc),
+            "detail": detail,
         },
     )
 
 
 async def http_exception_handler(
-        request: Request,
-        exc: HTTPException,
+    request: Request,
+    exc: HTTPException,
 ) -> JSONResponse:
+    logger.warning(
+        "HTTP error: method=%s path=%s status=%s detail=%s",
+        request.method,
+        request.url.path,
+        exc.status_code,
+        exc.detail,
+    )
+
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -46,9 +74,16 @@ async def http_exception_handler(
 
 
 async def internal_exception_handler(
-        request: Request,
-        exc: Exception,
+    request: Request,
+    exc: Exception,
 ) -> JSONResponse:
+    logger.error(
+        "Unhandled error: method=%s path=%s",
+        request.method,
+        request.url.path,
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
+
     return JSONResponse(
         status_code=500,
         content={
