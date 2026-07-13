@@ -1,4 +1,5 @@
 from starlette import status
+from uuid import UUID
 
 from app.utils.custom_exception import AppException
 
@@ -12,4 +13,15 @@ class PolicyOverlapError(AppException):
             ),
             status_code=status.HTTP_409_CONFLICT,
             error_code="policy_overlap",
+        )
+
+class ActivePolicyNotFoundError(AppException):
+    def __init__(self, car_id: UUID):
+        super().__init__(
+            message=(
+                f"No active insurance policy was found "
+                f"for car {car_id}"
+            ),
+            status_code=status.HTTP_404_NOT_FOUND,
+            error_code="active_policy_not_found",
         )
