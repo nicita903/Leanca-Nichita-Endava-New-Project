@@ -3,14 +3,45 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import Select
 
+from app.repositories.paginator import PaginationRepositoryMixin
+from app.utils.enums.status import Status
 from app.db.models import InsurancePolicy
 from app.repositories.policy_repository.base import PolicyRepository
 
 
-class SqlAlchemyPolicyRepository(PolicyRepository):
+class SqlAlchemyPolicyRepository(PaginationRepositoryMixin, PolicyRepository):
     def __init__(self, db: Session):
         self.db = db
+
+    def get_policies(
+            self,
+            page: int,
+            per_page: int,
+            car_id: UUID | None = None,
+            provider: str | None = None,
+            policy_status: Status | None = None,
+    ):
+        statement = select(InsurancePolicy)
+
+        statement = self._apply_filters(
+            statement=statement,
+            car_id=car_id,
+            provider=provider,
+            policy_status=policy_status,
+        )
+
+        statement = statement.order_by(
+            InsurancePolicy.start_date.desc(),
+            InsurancePolicy.id,
+        )
+
+        return self.paginate_query(
+            statement,
+            page=page,
+            per_page=per_page,
+        )
 
     def create(
         self,
@@ -37,3 +68,62 @@ class SqlAlchemyPolicyRepository(PolicyRepository):
         policy_id = self.db.scalar(statement)
 
         return policy_id is not None
+
+    def _apply_filters(
+            self,
+            statement: Select,
+            car_id: UUID | None = None,
+            provider: str | None = None,
+            policy_status: Status | None = None,
+    ) -> Select:
+        filters = []
+
+        if car_id is not None:
+            filters.append(
+                InsurancePolicy.car_id == car_id
+            )
+
+        if provider:
+            escaped_provider = (
+                provider
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+
+            filters.append(
+                InsurancePolicy.provider.ilike(
+                    f"%{escaped_provider}%",
+                    escape="\\",
+                )
+            )
+
+        if policy_status is not None:
+            filters.append(
+                InsurancePolicy.status == policy_status
+            )
+
+        if not filters:
+            return statement
+
+        return statement.where(*filters)
+
+    def get_active_policy(
+            self,
+            car_id: UUID,
+            on_date: date,
+    ) -> InsurancePolicy | None:
+        statement = (
+            select(InsurancePolicy)
+            .where(
+                InsurancePolicy.car_id == car_id,
+                InsurancePolicy.start_date <= on_date,
+                InsurancePolicy.end_date >= on_date,
+                InsurancePolicy.status == Status.ACTIVE,
+            )
+            .order_by(
+                InsurancePolicy.start_date.desc()
+            )
+        )
+
+        return self.db.scalar(statement)
