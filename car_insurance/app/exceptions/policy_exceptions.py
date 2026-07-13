@@ -25,3 +25,14 @@ class ActivePolicyNotFoundError(AppException):
             status_code=status.HTTP_404_NOT_FOUND,
             error_code="active_policy_not_found",
         )
+
+class InsuranceValidityDateError(AppException):
+    def __init__(self):
+        super().__init__(
+            message=(
+                "Insurance validity date year must "
+                "be between 1900 and 2100"
+            ),
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            error_code="insurance_validity_date_invalid",
+        )

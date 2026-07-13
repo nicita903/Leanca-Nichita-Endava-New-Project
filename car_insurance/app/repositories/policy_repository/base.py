@@ -36,9 +36,18 @@ class PolicyRepository(Protocol):
             self,
             car_id: UUID,
     ) -> list[InsurancePolicy]:
+        ...
+
     def get_active_policy(
             self,
             car_id: UUID,
             on_date: date,
     ) -> InsurancePolicy | None:
+        ...
+
+    def has_valid_policy(
+            self,
+            car_id: UUID,
+            on_date: date,
+    ) -> bool:
         ...

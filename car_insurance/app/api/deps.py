@@ -15,6 +15,7 @@ from app.repositories.claim_repository.sqlalchemy_claim_repository import (
 )
 from app.services.claim_service import ClaimService
 from app.services.history_service import HistoryService
+from app.services.validity_service import ValidityService
 
 
 def get_car_service(
@@ -69,4 +70,15 @@ def get_history_service(
         car_repository=car_repository,
         policy_repository=policy_repository,
         claim_repository=claim_repository,
+    )
+
+def get_validity_service(
+    db: Session = Depends(get_db),
+) -> ValidityService:
+    car_repository = SqlAlchemyCarRepository(db)
+    policy_repository = SqlAlchemyPolicyRepository(db)
+
+    return ValidityService(
+        car_repository=car_repository,
+        policy_repository=policy_repository,
     )
