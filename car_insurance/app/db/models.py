@@ -153,6 +153,16 @@ class Car(Base):
 class InsurancePolicy(Base):
     __tablename__ = "insurance_policies"
 
+    __table_args__ = (
+        CheckConstraint(
+            "provider IS NULL OR ("
+            "length(provider) BETWEEN 2 AND 150 "
+            "AND provider ~ '^[A-Za-z0-9]+( [A-Za-z0-9]+)*$'"
+            ")",
+            name="ck_insurance_policies_provider_format",
+        ).ddl_if(dialect="postgresql"),
+    )
+
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid,
         primary_key=True,
@@ -166,7 +176,7 @@ class InsurancePolicy(Base):
     )
 
     provider: Mapped[str | None] = mapped_column(
-        String(100),
+        String(150),
         nullable=True,
     )
 
