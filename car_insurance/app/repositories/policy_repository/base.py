@@ -19,3 +19,9 @@ class PolicyRepository(Protocol):
         end_date: date,
     ) -> bool:
         ...
+
+    def get_by_car_id(
+            self,
+            car_id: UUID,
+    ) -> list[InsurancePolicy]:
+        ...
