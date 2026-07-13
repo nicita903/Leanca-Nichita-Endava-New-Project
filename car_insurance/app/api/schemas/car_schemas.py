@@ -12,9 +12,19 @@ _NAME_PATTERN = re.compile(r"^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$")
 
 
 class CarCreate(BaseModel):
-    vin: str = Field(min_length=1, max_length=16)
-    make: str | None = Field(default=None, min_length=1, max_length=150)
-    model: str | None = Field(default=None, min_length=1, max_length=150)
+    vin: str = Field(min_length=17, max_length=17)
+
+    make: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=150,
+    )
+
+    model: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=150,
+    )
 
     year_of_manufacture: int = Field(
         alias="yearOfManufacture",
@@ -24,15 +34,18 @@ class CarCreate(BaseModel):
 
     owner_id: UUID = Field(alias="ownerId")
 
-    power: int = Field(ge=1, le=500)
-    cc: int = Field(ge=1, le=10_000)
+    power: int = Field(gt=0, lt=500)
+    cc: int = Field(gt=0, lt=10_000)
     category: CarCategory | None = None
 
     model_config = ConfigDict(populate_by_name=True)
 
-    @field_validator("vin")
+    @field_validator("vin", mode="before")
     @classmethod
-    def validate_vin(cls, vin: str) -> str:
+    def validate_vin(cls, vin: object) -> object:
+        if not isinstance(vin, str):
+            return vin
+
         vin = vin.strip().upper()
 
         if not _VIN_PATTERN.fullmatch(vin):
@@ -42,14 +55,14 @@ class CarCreate(BaseModel):
 
         return vin
 
-    @field_validator("make", "model")
+    @field_validator("make", "model", mode="before")
     @classmethod
     def validate_make_and_model(
         cls,
-        value: str | None,
-    ) -> str | None:
-        if value is None:
-            return None
+        value: object,
+    ) -> object:
+        if not isinstance(value, str):
+            return value
 
         value = value.strip()
 
@@ -60,8 +73,6 @@ class CarCreate(BaseModel):
             )
 
         return value
-
-
 class OwnerForCarResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

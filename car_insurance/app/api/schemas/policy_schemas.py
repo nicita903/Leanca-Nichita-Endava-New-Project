@@ -25,8 +25,8 @@ class PolicyCreate(BaseModel):
 
     provider: str | None = Field(
         default=None,
-        min_length=1,
-        max_length=100,
+        min_length=2,
+        max_length=150,
     )
 
     start_date: date = Field(
@@ -46,14 +46,14 @@ class PolicyCreate(BaseModel):
         ),
     )
 
-    @field_validator("provider")
+    @field_validator("provider", mode="before")
     @classmethod
     def validate_provider(
-        cls,
-        value: str | None,
-    ) -> str | None:
-        if value is None:
-            return None
+            cls,
+            value: object,
+    ) -> object:
+        if not isinstance(value, str):
+            return value
 
         value = value.strip()
 
