@@ -7,6 +7,7 @@ from app.exceptions.policy_exceptions import PolicyOverlapError
 from app.repositories.car_repository.base import CarRepository
 from app.repositories.policy_repository.base import PolicyRepository
 from app.utils.enums.status import Status
+from app.api.schemas.pagination_schemas import PaginatedResponse
 
 
 class PolicyService:
@@ -17,6 +18,22 @@ class PolicyService:
     ):
         self.policy_repository = policy_repository
         self.car_repository = car_repository
+
+    def get_policies(
+            self,
+            page: int,
+            per_page: int,
+            car_id: UUID | None = None,
+            provider: str | None = None,
+            policy_status: Status | None = None,
+    ) -> PaginatedResponse:
+        return self.policy_repository.get_policies(
+            page=page,
+            per_page=per_page,
+            car_id=car_id,
+            provider=provider,
+            policy_status=policy_status,
+        )
 
     def create_policy(
         self,
