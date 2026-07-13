@@ -33,6 +33,6 @@ class InsuranceValidityDateError(AppException):
                 "Insurance validity date year must "
                 "be between 1900 and 2100"
             ),
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             error_code="insurance_validity_date_invalid",
         )
