@@ -45,6 +45,29 @@ def create_policy(
     )
 
 @policies_router.get(
+    "/policies/active-policy",
+    response_model=PolicyResponse,
+    summary="Get active policy",
+    description=(
+        "Returns the currently active insurance "
+        "policy for a car."
+    ),
+    responses=error_responses(
+        404,
+        422,
+        500,
+    ),
+)
+def get_active_policy(
+    car_id: UUID = Query(...),
+    policy_service: PolicyService = Depends(
+        get_policy_service
+    ),
+) -> PolicyResponse:
+    return policy_service.get_active_policy(
+        car_id=car_id,
+    )
+@policies_router.get(
     "/policies",
     response_model=PaginatedResponse[PolicyResponse],
     summary="Get policies",

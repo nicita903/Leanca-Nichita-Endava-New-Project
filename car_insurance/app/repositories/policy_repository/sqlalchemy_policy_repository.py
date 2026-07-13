@@ -107,3 +107,23 @@ class SqlAlchemyPolicyRepository(PaginationRepositoryMixin, PolicyRepository):
             return statement
 
         return statement.where(*filters)
+
+    def get_active_policy(
+            self,
+            car_id: UUID,
+            on_date: date,
+    ) -> InsurancePolicy | None:
+        statement = (
+            select(InsurancePolicy)
+            .where(
+                InsurancePolicy.car_id == car_id,
+                InsurancePolicy.start_date <= on_date,
+                InsurancePolicy.end_date >= on_date,
+                InsurancePolicy.status == Status.ACTIVE,
+            )
+            .order_by(
+                InsurancePolicy.start_date.desc()
+            )
+        )
+
+        return self.db.scalar(statement)

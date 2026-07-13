@@ -31,3 +31,10 @@ class PolicyRepository(Protocol):
         end_date: date,
     ) -> bool:
         ...
+
+    def get_active_policy(
+            self,
+            car_id: UUID,
+            on_date: date,
+    ) -> InsurancePolicy | None:
+        ...
