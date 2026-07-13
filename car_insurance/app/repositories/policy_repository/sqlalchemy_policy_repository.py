@@ -140,3 +140,18 @@ class SqlAlchemyPolicyRepository(PaginationRepositoryMixin, PolicyRepository):
         )
 
         return self.db.scalar(statement)
+
+    def has_valid_policy(
+            self,
+            car_id: UUID,
+            on_date: date,
+    ) -> bool:
+        statement = select(InsurancePolicy.id).where(
+            InsurancePolicy.car_id == car_id,
+            InsurancePolicy.start_date <= on_date,
+            InsurancePolicy.end_date >= on_date,
+        )
+
+        policy_id = self.db.scalar(statement)
+
+        return policy_id is not None

@@ -10,6 +10,7 @@ from app.utils.logging import configure_logging
 from app.api.routers.policies import policies_router
 from app.api.routers.claims import claims_router
 from app.api.routers.history import history_router
+from app.api.routers.insurance_validity import (insurance_validity_router,)
 
 app = FastAPI(
     title="Insurance API",
@@ -25,6 +26,7 @@ app.include_router(cars_router)
 app.include_router(policies_router)
 app.include_router(claims_router)
 app.include_router(history_router)
+app.include_router(insurance_validity_router)
 register_custom_exception_handlers(app)
 
 
