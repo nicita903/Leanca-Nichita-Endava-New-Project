@@ -69,6 +69,19 @@ class SqlAlchemyPolicyRepository(PaginationRepositoryMixin, PolicyRepository):
 
         return policy_id is not None
 
+    def get_by_car_id(
+            self,
+            car_id: UUID,
+    ) -> list[InsurancePolicy]:
+        statement = (
+            select(InsurancePolicy)
+            .where(InsurancePolicy.car_id == car_id)
+            .order_by(InsurancePolicy.start_date)
+        )
+
+        return list(
+            self.db.scalars(statement).all()
+        )
     def _apply_filters(
             self,
             statement: Select,

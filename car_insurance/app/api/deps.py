@@ -10,6 +10,11 @@ from app.repositories.policy_repository.sqlalchemy_policy_repository import (
     SqlAlchemyPolicyRepository,
 )
 from app.services.policy_service import PolicyService
+from app.repositories.claim_repository.sqlalchemy_claim_repository import (
+    SqlAlchemyClaimRepository,
+)
+from app.services.claim_service import ClaimService
+from app.services.history_service import HistoryService
 
 
 def get_car_service(
@@ -40,4 +45,28 @@ def get_policy_service(
     return PolicyService(
         policy_repository=policy_repository,
         car_repository=car_repository,
+    )
+
+def get_claim_service(
+    db: Session = Depends(get_db),
+) -> ClaimService:
+    claim_repository = SqlAlchemyClaimRepository(db)
+    car_repository = SqlAlchemyCarRepository(db)
+
+    return ClaimService(
+        claim_repository=claim_repository,
+        car_repository=car_repository,
+    )
+
+def get_history_service(
+    db: Session = Depends(get_db),
+) -> HistoryService:
+    car_repository = SqlAlchemyCarRepository(db)
+    policy_repository = SqlAlchemyPolicyRepository(db)
+    claim_repository = SqlAlchemyClaimRepository(db)
+
+    return HistoryService(
+        car_repository=car_repository,
+        policy_repository=policy_repository,
+        claim_repository=claim_repository,
     )
